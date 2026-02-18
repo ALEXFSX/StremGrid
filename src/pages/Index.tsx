@@ -26,6 +26,7 @@ const Index = () => {
     toggleAudioOnHover,
     setGridColumns,
     redistributeWidths,
+    updateStream,
   } = useStreams();
 
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -315,6 +316,7 @@ const Index = () => {
                 onSetVolume={setStreamVolume}
                 onMove={moveStream}
                 onRename={renameStream}
+                onUpdate={updateStream}
                 onDragStart={setDragIndex}
                 onDragOver={handleDragOver}
                 onDragEnd={handleDragEnd}

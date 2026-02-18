@@ -209,6 +209,11 @@ export function useStreams() {
     );
   }, []);
 
+  // Atualiza campos arbitrários de uma stream existente
+  const updateStream = useCallback((id: string, patch: Partial<Stream>) => {
+    setStreams((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+  }, []);
+
   const toggleAudioOnHover = useCallback(() => {
     setSettings((prev) => {
       const newAudioOnHover = !prev.audioOnHover;
@@ -251,5 +256,6 @@ export function useStreams() {
     toggleAudioOnHover,
     setGridColumns,
     redistributeWidths,
+    updateStream,
   };
 }

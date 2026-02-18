@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect, memo } from "react";
 import { Stream } from "@/types/stream";
-import { getEmbedUrl, getChatUrl, getPlatformLabel } from "@/lib/streamUtils";
+import { getEmbedUrl, getChatUrl, getPlatformLabel, parseStreamUrl } from "@/lib/streamUtils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
@@ -53,6 +53,7 @@ interface StreamPanelProps {
   onDragOver: (e: React.DragEvent, index: number) => void;
   onDragEnd: () => void;
   isDragOver: boolean;
+  onUpdate: (id: string, patch: Partial<Stream>) => void;
 }
 
 export const StreamPanel = memo(function StreamPanel({
@@ -71,6 +72,7 @@ export const StreamPanel = memo(function StreamPanel({
   onSetVolume,
   onMove,
   onRename,
+  onUpdate,
   onDragStart,
   onDragOver,
   onDragEnd,
@@ -84,6 +86,10 @@ export const StreamPanel = memo(function StreamPanel({
   const [resizeHeight, setResizeHeight] = useState<number | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(stream.title);
+  // URL editing state
+  const [isEditingUrl, setIsEditingUrl] = useState(false);
+  const [editUrl, setEditUrl] = useState("");
+  const [urlError, setUrlError] = useState<string | null>(null);
   const [localVolume, setLocalVolume] = useState(stream.volume);
   const [isPlaying, setIsPlaying] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
@@ -975,6 +981,47 @@ export const StreamPanel = memo(function StreamPanel({
     setIsEditing(false);
   };
 
+  // Handlers para edição de URL
+  const handleConfirmEditUrl = () => {
+    const url = editUrl.trim();
+    if (!url) {
+      setUrlError("Informe uma URL válida");
+      return;
+    }
+
+    const parsed = parseStreamUrl(url);
+    if (!parsed) {
+      setUrlError("URL não reconhecida");
+      return;
+    }
+
+    // Atualiza platform/channelId/isChannel
+    try {
+      // onUpdate vem das props (passado por useStreams)
+      // Mantemos o título atual para não sobrescrever automaticamente
+      // O consumidor pode renomear manualmente se quiser
+      (onUpdate as any)(stream.id, {
+        platform: parsed.platform,
+        channelId: parsed.channelId,
+        isChannel: parsed.isChannel ?? false,
+      });
+    } catch (e) {
+      console.error('Erro ao atualizar stream:', e);
+      setUrlError('Erro ao aplicar nova URL');
+      return;
+    }
+
+    setIsEditingUrl(false);
+    setEditUrl("");
+    setUrlError(null);
+  };
+
+  const handleCancelEditUrl = () => {
+    setIsEditingUrl(false);
+    setEditUrl("");
+    setUrlError(null);
+  };
+
   return (
     <div
       ref={containerRef}
@@ -1102,6 +1149,17 @@ export const StreamPanel = memo(function StreamPanel({
               )}
             </button>
           )}
+          
+          {/* Botão para editar a URL da stream */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() => { setEditUrl(''); setUrlError(null); setIsEditingUrl(true); }}
+            title="Trocar URL da stream"
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
         </div>
       </div>
 
@@ -1362,6 +1420,25 @@ export const StreamPanel = memo(function StreamPanel({
         </div>
 
       {/* Width indicator during resize */}
+        {isEditingUrl && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+            <div className="bg-card p-6 rounded-lg shadow-lg w-full max-w-md flex flex-col gap-4">
+              <h2 className="text-lg font-bold">Trocar URL da stream</h2>
+              <Input
+                autoFocus
+                placeholder="Cole a nova URL do vídeo ou canal"
+                value={editUrl}
+                onChange={e => { setEditUrl(e.target.value); setUrlError(null); }}
+                className="w-full"
+              />
+              {urlError && <span className="text-sm text-red-500">{urlError}</span>}
+              <div className="flex gap-2 justify-end">
+                <Button variant="secondary" onClick={handleCancelEditUrl}>Cancelar</Button>
+                <Button variant="default" onClick={handleConfirmEditUrl}>Trocar</Button>
+              </div>
+            </div>
+          </div>
+        )}
       {resizeWidth !== null && (
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
           <div className={cn(
