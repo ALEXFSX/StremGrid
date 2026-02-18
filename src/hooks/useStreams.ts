@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { Stream, Platform, AppSettings } from "@/types/stream";
 import { toast } from "sonner";
+import { getStreamsFromCurrentUrl } from "@/lib/shareUtils";
 
 const STORAGE_KEY_STREAMS = "multistream-streams";
 const STORAGE_KEY_SETTINGS = "multistream-settings";
@@ -14,9 +15,21 @@ function generateUUID() {
   }));
 }
 
-// Carrega streams do localStorage
+// Carrega streams do localStorage ou da URL compartilhada
 function loadStreams(): Stream[] {
   try {
+    // Primeiro, verifica se há streams na URL (prioridade)
+    const urlStreams = getStreamsFromCurrentUrl();
+    if (urlStreams && urlStreams.length > 0) {
+      console.log('Carregando streams da URL compartilhada:', urlStreams.length);
+      // Limpa o hash da URL após carregar
+      if (window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      return urlStreams;
+    }
+    
+    // Se não há streams na URL, carrega do localStorage
     const saved = localStorage.getItem(STORAGE_KEY_STREAMS);
     if (!saved) return [];
     

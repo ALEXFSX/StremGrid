@@ -258,7 +258,6 @@ export const StreamPanel = memo(function StreamPanel({
       // Calcula largura real em pixels baseado na porcentagem do stream
       const viewportWidth = window.innerWidth;
       const calculatedWidth = (viewportWidth * stream.width) / 100;
-      console.log('Container width:', calculatedWidth, 'Stream:', stream.title, 'Percentage:', stream.width);
       setContainerWidth(calculatedWidth);
     };
 

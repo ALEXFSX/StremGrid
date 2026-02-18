@@ -6,7 +6,9 @@ import { SettingsTooltip } from "@/components/SettingsTooltip";
 import { KeyboardShortcutsDialog } from "@/components/KeyboardShortcutsDialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Monitor, Maximize, Minimize, Headphones } from "lucide-react";
+import { Monitor, Maximize, Minimize, Headphones, Share2 } from "lucide-react";
+import { generateShareUrl } from "@/lib/shareUtils";
+import { toast } from "sonner";
 
 const Index = () => {
   const {
@@ -69,6 +71,24 @@ const Index = () => {
       }
     }
   }, [isFullscreen]);
+
+  const handleShare = useCallback(async () => {
+    if (streams.length === 0) {
+      toast.error('Adicione pelo menos uma stream para compartilhar');
+      return;
+    }
+
+    try {
+      const shareUrl = generateShareUrl(streams);
+      
+      // Copia para clipboard
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success('Link copiado para a área de transferência!');
+    } catch (error) {
+      console.error('Erro ao copiar link:', error);
+      toast.error('Erro ao copiar link');
+    }
+  }, [streams]);
 
   // Detectar quando o usuário sai da tela cheia usando ESC
   useEffect(() => {
@@ -233,6 +253,15 @@ const Index = () => {
         </div>
         <div className="flex items-center gap-2">
           <KeyboardShortcutsDialog open={showShortcuts} onOpenChange={setShowShortcuts} />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleShare}
+            disabled={streams.length === 0}
+            title="Compartilhar configuração de streams"
+          >
+            <Share2 className="h-4 w-4" />
+          </Button>
           <Button
             variant="ghost"
             size="icon"
