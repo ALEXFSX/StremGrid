@@ -8,7 +8,7 @@ export interface Stream {
   isMain: boolean;
   showChat: boolean;
   width: number; // percentage 25-100
-  height: number; // pixels 300-1080
+  height: number; // pixels 200-1080
   volume: number; // 0-100
   isChannel?: boolean; // true se for um canal/usuário, false se for vídeo específico
 }

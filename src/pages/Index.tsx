@@ -192,7 +192,7 @@ const Index = () => {
         line.forEach((stream) => {
           if (lineIdx > 0) {
             // Linhas 2+: calcula baseado no espaço restante
-            const newHeight = Math.round(Math.max(300, Math.min(1080, heightPerRemainingLine)));
+            const newHeight = Math.round(Math.max(200, Math.min(1080, heightPerRemainingLine)));
             if (stream.height !== newHeight) {
               setStreamHeight(stream.id, newHeight);
             }

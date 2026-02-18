@@ -25,7 +25,7 @@ function loadStreams(): Stream[] {
     return streams.map((stream: Stream) => ({
       ...stream,
       volume: stream.volume ?? 100,
-      height: stream.height ?? 500,
+      height: stream.height ?? 300,
       isChannel: stream.isChannel ?? false, // Por padrão assume vídeo específico
     }));
   } catch (error) {
@@ -119,7 +119,7 @@ export function useStreams() {
         isMain: prev.length === 0,
         showChat: false,
         width: defaultWidth,
-        height: 500,
+        height: 300,
         volume: 100,
         isChannel: isChannel,
       };
@@ -164,7 +164,7 @@ export function useStreams() {
   }, []);
 
   const setStreamHeight = useCallback((id: string, height: number) => {
-    const clampedHeight = Math.min(1080, Math.max(300, height));
+    const clampedHeight = Math.min(1080, Math.max(200, height));
     setStreams((prev) =>
       prev.map((s) => (s.id === id ? { ...s, height: clampedHeight } : s))
     );

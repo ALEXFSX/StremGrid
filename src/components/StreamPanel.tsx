@@ -891,7 +891,7 @@ export const StreamPanel = memo(function StreamPanel({
         }
         
         const delta = ev.clientY - startY;
-        const newHeight = Math.max(300, Math.min(1080, startHeight + delta));
+        const newHeight = Math.max(200, Math.min(1080, startHeight + delta));
         
         setResizeHeight(newHeight);
         onSetHeight(stream.id, newHeight);
